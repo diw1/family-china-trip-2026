@@ -44,6 +44,25 @@ def card(city, restaurant, number):
   <a class="dining-map" href="{e(url)}" target="_blank" rel="noopener noreferrer">地图搜店名 ↗</a>
 </article>"""
 
+def meal_plan(city):
+    meals = city.get("meal_plan")
+    if not meals:
+        return ""
+    restaurants = {r["id"]: r for r in city["restaurants"]}
+    rows = []
+    for meal in meals:
+        restaurant = restaurants[meal["restaurant"]]
+        rows.append(
+            f'<li><b>{e(meal["time"])}</b><br/>'
+            f'<a href="#{e(restaurant["id"])}">{e(restaurant["name"])}</a>。{e(meal["detail"])}</li>'
+        )
+    checked_at = e(city["meal_plan_checked_at"])
+    return (
+        f'<aside class="note" id="{e(city["id"])}-meals"><h3>四顿饭怎么排</h3>'
+        f'<p class="small">{checked_at} 更新 · 暂定 · 未订座</p><ol>{"".join(rows)}</ol></aside>'
+    )
+
+
 def main():
     data = json.loads(DATA.read_text(encoding="utf-8-sig"))
     assert data["status"] == "researched_not_reserved"
@@ -64,6 +83,7 @@ def main():
   <div class="dining-hotel"><span class="status {'confirmed' if city["base_status"].endswith('已订') else 'pending'}">{e(city["base_status"])}</span><p><b>{e(city["base"])}</b><br/>{e(city["base_address"])}</p>{source_link(city["hotel_source"])}</div>
   <p class="dining-intro">{e(city["intro"])}</p>
   <p class="dining-priority">{e(city["priority"])}</p>
+  {meal_plan(city)}
   <div class="dining-grid">{restaurants}</div>
 </section>""")
     jump = "".join(f'<a href="#{e(c["id"])}">{e(c["name"])} · {len(c["restaurants"])}家</a>' for c in data["cities"])
@@ -77,7 +97,7 @@ def main():
 <nav class="section-nav" aria-label="按城市查看餐厅">{jump}<a href="#dining-notes">预算与使用说明</a></nav>
 <div class="planning-banner"><span class="status pending">餐饮备选 · 均未订座</span><p>按各城市的入住地点查看附近餐厅。</p></div>
 {"".join(sections)}
-<section class="dining-notes" id="dining-notes"><div class="section-heading"><span class="eyebrow">BEFORE YOU GO</span><h2>挑适合的一餐，不必全部打卡。</h2></div><p>{e(data["travel_note"])}</p><p>{e(data["currency_note"])} {source_link(data["fx_source"])}</p><p>平台评分只作口碑线索，核查日为{e(data["checked_at"])}；不是不同平台之间的统一排名。具体分店、节日菜单、排队和营业时间以出发前的店家资料为准。</p><p>广州、长沙预算以成人参考列出，孩子按点菜分享量安排；首尔预算为两人且不含酒水。高端套餐属于可选特别餐，不作为每天餐费。</p><p><a href="../research/nearby-restaurants-2026-10-28.json">查看本次结构化餐厅记录 ↗</a> · <a href="planning.html">返回待办与备选 →</a></p></section>
+<section class="dining-notes" id="dining-notes"><div class="section-heading"><span class="eyebrow">BEFORE YOU GO</span><h2>挑适合的一餐，不必全部打卡。</h2></div><p>{e(data["travel_note"])}</p><p>{e(data["currency_note"])} {source_link(data["fx_source"])}</p><p>平台评分只作口碑线索。餐厅资料自{e(data["checked_at"])}起整理。具体分店、节日菜单、排队和营业时间以出发前的店家资料为准。</p><p>广州、长沙预算以成人参考列出，孩子按点菜分享量安排；首尔预算为两人且不含酒水。高端套餐属于可选特别餐，不作为每天餐费。</p><p><a href="../research/nearby-restaurants-2026-10-28.json">查看本次结构化餐厅记录 ↗</a> · <a href="planning.html">返回待办与备选 →</a></p></section>
 </main><footer><span>冬日旅行 · 2026.12.10 — 2027.01.19</span><span>餐饮备选 · 未联系／未订座 · 私人预订资料不公开</span></footer></div></body></html>
 """
     page = "\n".join(line.rstrip() for line in page.splitlines()) + "\n"
